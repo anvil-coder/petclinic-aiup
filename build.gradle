@@ -1,0 +1,38 @@
+// The build the Anvil Coder scaffold writes for a Spring Boot project (GradleProjectGenerator): a Java 25 toolchain,
+// the Spring Boot BOM as a platform import, JUnit 5 with the launcher on the runtime class path, JaCoCo.
+subprojects {
+    apply plugin: 'java'
+    apply plugin: 'jacoco'
+
+    repositories { mavenCentral() }
+
+    java {
+        toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    }
+
+    // Parameter names into the bytecode: Spring resolves `@PathVariable UUID id` by name at runtime.
+    tasks.withType(JavaCompile).configureEach {
+        options.compilerArgs << '-parameters'
+    }
+
+    dependencies {
+        implementation platform('org.springframework.boot:spring-boot-dependencies:3.5.6')
+        testImplementation platform('org.springframework.boot:spring-boot-dependencies:3.5.6')
+        testImplementation 'org.springframework.boot:spring-boot-starter-test'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    test {
+        useJUnitPlatform()
+        testLogging {
+            events 'failed'
+            exceptionFormat = 'full'
+            showCauses = true
+            showStackTraces = true
+        }
+    }
+    jacocoTestReport {
+        dependsOn test
+        reports { xml.required = true }
+    }
+}

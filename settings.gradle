@@ -1,0 +1,5 @@
+rootProject.name = 'petclinic-aiup'
+include 'domain'
+include 'application'
+include 'adapter'
+include 'sensors'

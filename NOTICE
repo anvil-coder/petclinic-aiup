@@ -1,0 +1,16 @@
+PetClinic (AIUP shape) — Anvil Coder showcase
+
+The specifications under docs/ (vision, requirements, entity model, use cases, business rules, test cases, the
+use-case diagram and the shape of the architecture views) are adapted from the AI Unified Process PetClinic
+reference, https://github.com/AI-Unified-Process/petclinic, licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0). The adaptation re-specifies the user interface flows for an HTTP API
+with an Angular client, replaces the technology constraints with those of the generated build, and rewrites the
+architecture views and decision records for the hexagonal module layout of this repository.
+
+The sensors in sensors/ (ArchitectureTest, UseCaseTraceabilityTest, TestCaseTraceabilityTest,
+BusinessRuleTraceabilityTest and the annotations UseCase and TestCase) are Anvil Coder's own text, written against
+the contract of the reference's sensors; they ship with the guardrail pack platform/sensors-spring-boot@1.0.0.
+
+Built the AIUP way: the process this repository follows (the specification first, the use case as the unit of
+work, sensors that keep specification and code linked) is Simon Martinelli's AI Unified Process (AIUP),
+https://github.com/AI-Unified-Process.
