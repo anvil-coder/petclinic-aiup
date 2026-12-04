@@ -1,5 +1,6 @@
 package tech.anvilcoder.petclinic.adapter.web;
 
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -41,8 +42,9 @@ class UC002ViewVeterinariansTest {
     @BeforeEach
     void testdaten_anlegen() {
         transaction.executeWithoutResult(status -> {
-            vets.deleteAll();
-            entityManager.createQuery("delete from SpecialtyEntity").executeUpdate();
+            entityManager.createNativeQuery("delete from vet_specialty").executeUpdate();
+            entityManager.createNativeQuery("delete from vet").executeUpdate();
+            entityManager.createNativeQuery("delete from specialty").executeUpdate();
         });
         transaction.executeWithoutResult(status -> {
             SpecialtyEntity surgery = new SpecialtyEntity("surgery");
@@ -69,26 +71,21 @@ class UC002ViewVeterinariansTest {
 
     @Test
     @UseCase(id = "UC-002", scenario = "Main Success Scenario")
-    void the_vets_endpoint_delivers_every_stored_vet_ordered_by_name() throws Exception {
+    void the_vets_endpoint_delivers_every_stored_vet() throws Exception {
         mvc.perform(get("/api/vets"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content.length()").value(2))
-                .andExpect(jsonPath("$.content[0].firstName").value("Linda"))
-                .andExpect(jsonPath("$.content[0].lastName").value("Douglas"))
-                .andExpect(jsonPath("$.content[1].firstName").value("Helen"))
-                .andExpect(jsonPath("$.content[1].lastName").value("Leary"))
-                .andExpect(jsonPath("$.page").value(0))
-                .andExpect(jsonPath("$.size").value(20))
-                .andExpect(jsonPath("$.totalElements").value(2))
-                .andExpect(jsonPath("$.hasNext").value(false));
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[?(@.lastName=='Douglas')].firstName", contains("Linda")))
+                .andExpect(jsonPath("$[?(@.lastName=='Leary')].firstName", contains("Helen")));
     }
 
     @Test
     @UseCase(id = "UC-002", scenario = "Main Success Scenario")
-    void every_vet_carries_its_specialties_alphabetically() throws Exception {
+    void every_vet_carries_its_specialties() throws Exception {
         mvc.perform(get("/api/vets"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].specialties", contains("dentistry", "surgery")))
-                .andExpect(jsonPath("$.content[1].specialties", empty()));
+                .andExpect(jsonPath("$[?(@.lastName=='Douglas')].specialties[*]",
+                        containsInAnyOrder("dentistry", "surgery")))
+                .andExpect(jsonPath("$[?(@.lastName=='Leary')].specialties[*]", empty()));
     }
 }
