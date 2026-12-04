@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!-- starter-spring-angular-app: the platform's Maven starter for a Spring Boot backend with an Angular frontend in one
+         jar (dark-factory #804 A, from starter-java-app v7 and starter-angular-app v6). The platform writes and resyncs
+         the poms; versions come from the parent, which the platform holds to its version catalogue. -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.2</version>
+        <relativePath/>
+    </parent>
+    <groupId>com.generated.anvilcoderpetclinicaiup</groupId>
+    <artifactId>anvilcoderpetclinicaiup</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <properties>
+        <java.version>25</java.version>
+        <!-- Parameter names into the bytecode: without them Spring does not resolve a @PathVariable without an
+             explicit name and the call ends as HTTP 400 - no compile error, so it costs repair rounds. -->
+        <maven.compiler.parameters>true</maven.compiler.parameters>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+    <modules>
+        <module>domain</module>
+        <module>application</module>
+        <!-- The Angular application: built by the image's Node and packaged as static resources the adapter's jar serves. -->
+        <module>frontend</module>
+        <module>adapter</module>
+    </modules>
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <!-- The Java half of the platform's quality gates (dark-factory #777), each run by its own sandbox job: FORMAT
+                 is `mvn -B spotless:check` (google-java-format, AOSP style: 4 spaces, imports left to the importOrder step
+                 below so the layout matches the LINT rules), LINT is `mvn -B checkstyle:check` against
+                 config/checkstyle.xml, the platform's own rule file; starter.properties chains the frontend's prettier and
+                 oxlint behind them, one command per gate kind. `mvn spotless:apply` formats; the rule file is never
+                 edited to get green. Both plugins are the platform's: never plan a slice that changes this block.
+                 google-java-format stays on the plugin's own version: 1.37.0 named explicitly died in the plugin's
+                 reflection shim on JDK 25 (InvocationTargetException, measured 2026-10-22), 1.36.1 formats. -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>3.10.4</version>
+                <configuration>
+                    <java>
+                        <googleJavaFormat>
+                            <style>AOSP</style>
+                            <reorderImports>false</reorderImports>
+                        </googleJavaFormat>
+                        <importOrder>
+                            <!-- third-party, then javax/java, then static: the order config/checkstyle.xml holds. AFTER
+                             googleJavaFormat on purpose: google-java-format re-sorts imports to its own layout
+                             (static first) even with reorderImports false, so an importOrder before it was undone and
+                             every static import failed checkstyle:check (CustomImportOrder, measured 2026-10-25). -->
+                            <order>,javax|java,\#</order>
+                        </importOrder>
+                    </java>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>3.6.0</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>14.3.0</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <configLocation>${maven.multiModuleProjectDirectory}/config/checkstyle.xml</configLocation>
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                    <!-- the rule file reports at severity warning; a warning is a finding, and a finding is red -->
+                    <violationSeverity>warning</violationSeverity>
+                    <consoleOutput>true</consoleOutput>
+                    <logViolationsToConsole>true</logViolationsToConsole>
+                </configuration>
+            </plugin>
+            <!-- The COVERAGE gate (dark-factory #784): `mvn -B verify` runs the tests under the JaCoCo agent and writes
+                 each module's report to <module>/target/site/jacoco/jacoco.xml; the platform reads the report's totals
+                 of every module. The platform's plugin like the two above: never plan a slice that changes it. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.15</version>
+                <configuration>
+                    <excludes>
+                        <!-- The Spring Boot entry class: main() only starts the context, which no unit test calls, so a
+                             fresh project's report read 1 of 3 lines (33 %) and opened under-tested on the quality page
+                             before its first slice. Excluded by its exact name; every other class counts. -->
+                        <exclude>com/generated/anvilcoderpetclinicaiup/Application.class</exclude>
+                    </excludes>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

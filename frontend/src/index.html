@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>anvilcoderpetclinicaiup</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The platform's theme first (public/theme.css, never edited), the project's brand second (public/brand.css,
+         written by the platform, never edited); the build links the app's own styles (src/styles.css) after both. -->
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/brand.css" />
+    <!-- The project's favicon (dark-factory #1078): the platform commits the brand's favicon, always a PNG, as
+         brand-favicon.png beside brand.css; without one that address answers 404 and the tab shows the browser's
+         default icon. Keep it the one icon link: beside a link to an SVG, Firefox loads the SVG alone and this icon
+         would not show there. -->
+    <link rel="icon" type="image/png" href="/brand-favicon.png" />
+  </head>
+  <body>
+    <!-- The app shell's first paint (dark-factory #1078): the parts of the App component in src/app/app.ts, with the
+         loading state of the status block, shown until the bundle has started; Angular then replaces the content of
+         <app-root> with the App. Keep both in step: a reader that runs no JavaScript sees only this. -->
+    <app-root class="app-shell">
+      <a class="skip-link" href="#main">Skip to content</a>
+      <header class="app-header">
+        <div class="app-bar">
+          <a class="app-brand" href="/">
+            <span class="app-logo" aria-hidden="true"></span>
+            <span class="app-name">anvilcoderpetclinicaiup</span>
+          </a>
+        </div>
+      </header>
+      <main id="main" class="app-main container stack" tabindex="-1">
+        <div class="app-status" role="status" data-state="loading">
+          <p class="app-status-title">Loading anvilcoderpetclinicaiup</p>
+          <noscript>
+            <p class="app-status-text">
+              anvilcoderpetclinicaiup needs JavaScript. Turn it on in your browser and reload the page.
+            </p>
+          </noscript>
+        </div>
+      </main>
+      <footer class="app-footer">
+        <div class="app-bar"><small>anvilcoderpetclinicaiup</small></div>
+      </footer>
+    </app-root>
+  </body>
+</html>

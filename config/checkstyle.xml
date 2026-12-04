@@ -1,0 +1,190 @@
+<?xml version="1.0"?>
+<!-- The Java half of the LINT gate of the platform starter halviclabs/starter-spring-angular-app (dark-factory #777, #804
+     A; taken from starter-java-app v7): the rule file of the platform itself (dark-factory config/checkstyle.xml,
+     Checkstyle 14.3.0), copied as the owner decided on 2026-10-22, with ONE line adapted (PackageName, see there). Run by
+     `mvn -B checkstyle:check` (root pom.xml). Never edit this file to get green: a rule that is wrong for a place is a
+     point for the platform's owner, not a line to delete. -->
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!-- THE Java rule file of this repository (owner decision 2026-10-07, docs/adr-0008-coding-rules.md).
+
+     It is authoritative: the skill .claude/skills/coding-rules explains these rules, it does not restate them, and
+     the gate (./gradlew codingRulesGate, tools/coding-rules.sh) judges every module's source sets against exactly
+     this file. Every check is listed explicitly; nothing is inherited from sun_checks or google_checks, whose
+     defaults (2 spaces, 100 columns, FinalParameters, HiddenField, MagicNumber, ...) describe other codebases.
+
+     Changing this file is an owner decision. A rule that fires where the code is right is a conflict to report,
+     never a reason to edit the rule here; the justified exceptions are the suppressions below, and each one is a
+     row of the suppression table in .claude/skills/coding-rules/SKILL.md.
+
+     LineLength is 140 for every line, comments and javadoc included (owner decision 2026-10-07). 120 for comments
+     is a written guideline in the skill, not a check. -->
+<module name="Checker">
+  <property name="charset" value="UTF-8"/>
+  <property name="severity" value="warning"/>
+  <!-- A file the parser cannot read is reported as an error of the Checker itself; the gate counts that as a TOOL
+       failure (exit 2), never as a finding. -->
+  <property name="haltOnException" value="false"/>
+  <property name="fileExtensions" value="java"/>
+
+  <!-- Test method names are sentences (no_secret_configured_is_fail_closed_503; 98.6 % of all test methods): the
+       same check runs twice with ids, and each id is suppressed on the other kind of source set. -->
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="mainMethodName"/>
+    <property name="files" value="[/\\]src[/\\](test|testFixtures)[/\\]"/>
+  </module>
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="testMethodName"/>
+    <property name="files" value="[/\\]src[/\\]main[/\\]"/>
+  </module>
+  <!-- System.out and @Autowired fields are production rules: a test prints its diagnostics, and Spring test classes
+       inject fields (ArchUnit's no_field_injection targets production code only). -->
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="mainOnlyRegexp"/>
+    <property name="files" value="[/\\]src[/\\](test|testFixtures)[/\\]"/>
+  </module>
+  <!-- Abbreviations: a guard's class name is its claim and may quote an acronym in full. -->
+  <module name="SuppressionSingleFilter">
+    <property name="id" value="mainOnlyAbbrev"/>
+    <property name="files" value="[/\\]src[/\\](test|testFixtures)[/\\]"/>
+  </module>
+  <!-- Flyway Java migrations are named V<n>__<description> by Flyway's own contract. -->
+  <module name="SuppressionSingleFilter">
+    <property name="checks" value="TypeName|PackageName"/>
+    <property name="files" value="[/\\]db[/\\]migration[/\\]"/>
+  </module>
+  <module name="FileTabCharacter"/>
+  <module name="NewlineAtEndOfFile"><property name="lineSeparator" value="lf"/></module>
+  <module name="RegexpSingleline">
+    <property name="id" value="trailingWhitespace"/>
+    <property name="format" value="\s+$"/>
+    <property name="message" value="trailing whitespace"/>
+  </module>
+  <module name="RegexpSingleline">
+    <property name="id" value="mainOnlyRegexp"/>
+    <property name="format" value="System\.(out|err)\.print"/>
+    <property name="message" value="System.out/err in main"/>
+  </module>
+  <module name="RegexpSingleline">
+    <property name="id" value="printStackTrace"/>
+    <property name="format" value="\.printStackTrace\("/>
+    <property name="message" value="printStackTrace"/>
+  </module>
+  <module name="LineLength">
+    <property name="max" value="140"/>
+    <property name="ignorePattern" value="^(package|import) |https?://"/>
+  </module>
+
+  <module name="TreeWalker">
+    <!-- ArchUnit prints an @ArchTest field's name as the rule name in a red report: the snake_case name IS the
+         message, so ConstantName does not apply to those fields. -->
+    <module name="SuppressionXpathSingleFilter">
+      <property name="checks" value="ConstantName"/>
+      <property name="query" value="//VARIABLE_DEF[./MODIFIERS/ANNOTATION/IDENT[@text='ArchTest']]/IDENT"/>
+    </module>
+
+    <!-- file & type organisation -->
+    <module name="OuterTypeFilename"/>
+    <module name="OneTopLevelClass"/>
+    <module name="PackageDeclaration"/>
+    <module name="AvoidStarImport"><property name="allowStaticMemberImports" value="true"/></module>
+    <module name="UnusedImports"><property name="processJavadoc" value="true"/></module>
+    <module name="RedundantImport"/>
+    <!-- Lombok was removed (owner decision 2026-10-07): records are the value type here. -->
+    <module name="IllegalImport"><property name="illegalPkgs" value="lombok, sun"/></module>
+    <!-- The IntelliJ default layout the code already follows: third-party, then java/javax, then static. -->
+    <module name="CustomImportOrder">
+      <property name="customImportOrderRules" value="THIRD_PARTY_PACKAGE###SPECIAL_IMPORTS###STATIC"/>
+      <property name="specialImportsRegExp" value="^javax?\."/>
+      <property name="sortImportsInGroupAlphabetically" value="true"/>
+      <property name="separateLineBetweenGroups" value="true"/>
+    </module>
+
+    <!-- naming -->
+    <module name="TypeName"/>
+    <module name="MethodName">
+      <property name="id" value="mainMethodName"/>
+      <property name="format" value="^[a-z][a-zA-Z0-9]*$"/>
+    </module>
+    <module name="MethodName">
+      <property name="id" value="testMethodName"/>
+      <property name="format" value="^[a-z][a-zA-Z0-9]*(_+[a-zA-Z0-9]+)*$"/>
+    </module>
+    <!-- `log` is the SLF4J house name of the logger constant (290 of them). -->
+    <module name="ConstantName"><property name="format" value="^log$|^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"/></module>
+    <module name="MemberName"/>
+    <module name="ParameterName"/>
+    <module name="LocalVariableName"/>
+    <module name="LambdaParameterName"/>
+    <module name="PatternVariableName"/>
+    <module name="RecordComponentName"/>
+    <module name="ClassTypeParameterName"/>
+    <module name="MethodTypeParameterName"/>
+    <!-- The platform's own file pins its root package; a generated project has its own (com.generated.anvilcoderpetclinicaiup), so the only
+         line that differs from the platform's rule file is this format: lower-case segments, nothing more. -->
+    <module name="PackageName"><property name="format" value="^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)*$"/></module>
+    <module name="AbbreviationAsWordInName">
+      <property name="id" value="mainOnlyAbbrev"/>
+      <property name="allowedAbbreviationLength" value="4"/>
+      <property name="ignoreFinal" value="false"/>
+    </module>
+
+    <!-- formatting -->
+    <module name="Indentation">
+      <property name="basicOffset" value="4"/>
+      <property name="caseIndent" value="4"/>
+      <property name="throwsIndent" value="8"/>
+      <property name="lineWrappingIndentation" value="8"/>
+      <property name="arrayInitIndent" value="4"/>
+      <property name="forceStrictCondition" value="false"/>
+    </module>
+    <!-- LeftCurly is not listed: one-line method bodies are a house idiom (3 741 hits when measured). -->
+    <module name="RightCurly"/>
+    <!-- A one-line guard clause `if (x == null) return y;` is allowed; a statement on the next line is not. -->
+    <module name="NeedBraces"><property name="allowSingleLineStatement" value="true"/></module>
+    <module name="OneStatementPerLine"/>
+    <module name="MultipleVariableDeclarations"/>
+    <module name="WhitespaceAround">
+      <property name="allowEmptyConstructors" value="true"/>
+      <property name="allowEmptyMethods" value="true"/>
+      <property name="allowEmptyTypes" value="true"/>
+      <property name="allowEmptyLoops" value="true"/>
+      <property name="allowEmptyLambdas" value="true"/>
+      <property name="allowEmptySwitchBlockStatements" value="true"/>
+    </module>
+    <module name="WhitespaceAfter"/>
+    <module name="GenericWhitespace"/>
+    <module name="MethodParamPad"/>
+    <module name="ParenPad"/>
+    <module name="ArrayTypeStyle"/>
+    <module name="UpperEll"/>
+    <module name="ModifierOrder"/>
+    <module name="RedundantModifier"/>
+
+    <!-- idioms -->
+    <!-- An empty catch needs a comment that names why nothing is lost. -->
+    <module name="EmptyCatchBlock"><property name="commentFormat" value=".+"/></module>
+    <module name="EmptyBlock"><property name="option" value="text"/></module>
+    <module name="EqualsHashCode"/>
+    <module name="MissingSwitchDefault"/>
+    <module name="FallThrough"/>
+    <module name="SimplifyBooleanExpression"/>
+    <module name="SimplifyBooleanReturn"/>
+    <module name="StringLiteralEquality"/>
+    <module name="MissingOverride"/>
+    <!-- HideUtilityClassConstructor is not listed: it fires on @SpringBootApplication mains and ArchUnit rule holders. -->
+    <module name="Regexp">
+      <property name="id" value="mainOnlyRegexp"/>
+      <property name="format" value="@Autowired\s+private"/>
+      <property name="illegalPattern" value="true"/>
+      <property name="message" value="@Autowired field in main"/>
+    </module>
+
+    <!-- comments -->
+    <!-- A TODO carries a description of at least ten characters after its colon. -->
+    <module name="TodoComment"><property name="format" value="TODO(?!:\s*\S{10})"/></module>
+    <module name="InvalidJavadocPosition"/>
+    <module name="JavadocParagraph"/>
+    <module name="CommentsIndentation"/>
+  </module>
+</module>

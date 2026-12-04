@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.generated.anvilcoderpetclinicaiup</groupId>
+        <artifactId>anvilcoderpetclinicaiup</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <!-- The Angular application as a Maven module (dark-factory #804 A): Maven runs the image's own npm (owner decision
+         O7: exec-maven-plugin, no plugin that downloads a Node of its own, so the VERIFY gate, the hosting build and a
+         developer build all run the Node the image carries), and the module's jar carries the Angular build under
+         static/, which the adapter's Spring Boot jar serves at /. The platform's like every pom: never plan a slice that
+         writes or changes it. -->
+    <artifactId>frontend</artifactId>
+    <properties>
+        <!-- The frontend's tests follow Maven's switches: -DskipTests (the BUILD gate) and -Dmaven.test.skip=true (the
+             hosting Dockerfile, profile below) skip them as they skip surefire. -->
+        <skipTests>false</skipTests>
+    </properties>
+    <build>
+        <resources>
+            <!-- The application builder's output (angular.json: dist/<project>/browser) becomes the jar's static/ - the
+                 one place Spring Boot serves static files from on the classpath. Copied at process-resources, after
+                 the ng build of generate-resources below. -->
+            <resource>
+                <directory>dist/anvilcoderpetclinicaiup/browser</directory>
+                <targetPath>static</targetPath>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.4</version>
+                <configuration>
+                    <executable>npm</executable>
+                    <workingDirectory>${project.basedir}</workingDirectory>
+                </configuration>
+                <executions>
+                    <!-- npm ci, never npm install: the committed package-lock.json is what the build installs. -->
+                    <execution>
+                        <id>npm-ci</id>
+                        <phase>initialize</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>ci</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>ng-build</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>run</argument>
+                                <argument>build</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <!-- One vitest run with coverage (npm run coverage, ng test with the coverage switch): every build that
+                         reaches the test phase prints the tests' tally and the coverage table and writes
+                         coverage/<app>/coverage-summary.json, and the specs never run twice in one build. -->
+                    <execution>
+                        <id>ng-test</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${skipTests}</skip>
+                            <arguments>
+                                <argument>run</argument>
+                                <argument>coverage</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+    <profiles>
+        <!-- -Dmaven.test.skip=true (the hosting build) skips the specs too: the packaging image never runs a test. -->
+        <profile>
+            <id>maven-test-skip</id>
+            <activation>
+                <property>
+                    <name>maven.test.skip</name>
+                    <value>true</value>
+                </property>
+            </activation>
+            <properties>
+                <skipTests>true</skipTests>
+            </properties>
+        </profile>
+    </profiles>
+</project>

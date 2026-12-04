@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.angular/
+coverage/
+package-lock.json
+# Maven's output: the jar's copy of the build (target/classes/static) is minified, never a source.
+target/
+
+# The platform's theme (dark-factory #812) is generated and held byte for byte; prettier must not rewrite it.
+public/theme.css
+# The project's brand (dark-factory #1078) is written by the platform: the format gate must not judge a generated file.
+public/brand.css

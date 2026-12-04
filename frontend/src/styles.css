@@ -1,0 +1,5 @@
+/* The app's own global styles (bundled by ng build; dark-factory #812, #1078). Three stylesheets, in this order:
+   public/theme.css, the platform's, with the --theme-* custom properties (light and dark), the utilities .container
+   .prose .stack .cluster .card and the app shell's classes (.app-*, .skip-link); public/brand.css, the project's
+   brand, which the platform writes; then this file, which the build links last. Style here, never there: a rule here
+   wins over the theme's. */
