@@ -39,13 +39,17 @@ class UC002ViewVeterinariansTest {
     @Autowired
     private TransactionTemplate transaction;
 
-    @BeforeEach
-    void testdaten_anlegen() {
+    private void tabellen_leeren() {
         transaction.executeWithoutResult(status -> {
             entityManager.createNativeQuery("delete from vet_specialty").executeUpdate();
             entityManager.createNativeQuery("delete from vet").executeUpdate();
             entityManager.createNativeQuery("delete from specialty").executeUpdate();
         });
+    }
+
+    @BeforeEach
+    void testdaten_anlegen() {
+        tabellen_leeren();
         transaction.executeWithoutResult(status -> {
             SpecialtyEntity surgery = new SpecialtyEntity("surgery");
             SpecialtyEntity dentistry = new SpecialtyEntity("dentistry");
@@ -74,9 +78,53 @@ class UC002ViewVeterinariansTest {
     void the_vets_endpoint_delivers_every_stored_vet() throws Exception {
         mvc.perform(get("/api/vets"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[?(@.lastName=='Douglas')].firstName", contains("Linda")))
-                .andExpect(jsonPath("$[?(@.lastName=='Leary')].firstName", contains("Helen")));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.hasNext").value(false))
+                .andExpect(jsonPath("$.content[0].lastName").value("Douglas"))
+                .andExpect(jsonPath("$.content[?(@.lastName=='Douglas')].firstName", contains("Linda")))
+                .andExpect(jsonPath("$.content[?(@.lastName=='Leary')].firstName", contains("Helen")));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "A1: No Veterinarians Registered")
+    void without_vets_the_page_is_empty() throws Exception {
+        tabellen_leeren();
+        mvc.perform(get("/api/vets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", empty()))
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.hasNext").value(false));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "Main Success Scenario", businessRules = {"BR-001"})
+    void the_vets_are_served_page_by_page() throws Exception {
+        mvc.perform(get("/api/vets").param("page", "0").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.totalElements").value(2))
+                .andExpect(jsonPath("$.hasNext").value(true));
+        mvc.perform(get("/api/vets").param("page", "1").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].lastName").value("Leary"))
+                .andExpect(jsonPath("$.hasNext").value(false));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "Main Success Scenario", businessRules = {"BR-002"})
+    void the_specialties_are_ordered_alphabetically() throws Exception {
+        mvc.perform(get("/api/vets"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].specialties", contains("dentistry", "surgery")));
+    }
+
+    @Test
+    @UseCase(id = "UC-002", scenario = "Main Success Scenario", businessRules = {"BR-003"})
+    void the_vets_endpoint_needs_no_credentials() throws Exception {
+        mvc.perform(get("/api/vets").header("Authorization", ""))
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -84,8 +132,8 @@ class UC002ViewVeterinariansTest {
     void every_vet_carries_its_specialties() throws Exception {
         mvc.perform(get("/api/vets"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[?(@.lastName=='Douglas')].specialties[*]",
+                .andExpect(jsonPath("$.content[?(@.lastName=='Douglas')].specialties[*]",
                         containsInAnyOrder("dentistry", "surgery")))
-                .andExpect(jsonPath("$[?(@.lastName=='Leary')].specialties[*]", empty()));
+                .andExpect(jsonPath("$.content[?(@.lastName=='Leary')].specialties[*]", empty()));
     }
 }

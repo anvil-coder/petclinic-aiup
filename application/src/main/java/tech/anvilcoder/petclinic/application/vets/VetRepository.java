@@ -1,12 +1,8 @@
 package tech.anvilcoder.petclinic.application.vets;
 
-import java.util.List;
-
-import tech.anvilcoder.petclinic.domain.clinic.Vet;
-
-/** Liefert jeden gespeicherten Tierarzt samt Fachgebieten. */
+/** Liefert gespeicherte Tierärzte samt Fachgebieten seitenweise. */
 public interface VetRepository {
 
-    /** Liefert jeden gespeicherten Tierarzt samt Fachgebieten. */
-    List<Vet> findAll();
+    /** Liefert eine Seite (nullbasiert) der Tierärzte, sortiert nach Nachname und Vorname. */
+    VetPage findPage(int page, int size);
 }

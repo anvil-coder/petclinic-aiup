@@ -1,9 +1,6 @@
 package tech.anvilcoder.petclinic.application.vets;
 
-import java.util.List;
-
 import org.springframework.stereotype.Service;
-import tech.anvilcoder.petclinic.domain.clinic.Vet;
 
 /** UC-002 View Veterinarians: liefert die Tierärzte samt Fachgebieten für die Übersicht. */
 @Service
@@ -15,8 +12,8 @@ public class VetService {
         this.repository = repository;
     }
 
-    /** Hauptszenario: alle gespeicherten Tierärzte. */
-    public List<Vet> listVets() {
-        return repository.findAll();
+    /** Hauptszenario: die angeforderte Seite der gespeicherten Tierärzte. */
+    public VetPage listVets(int page, int size) {
+        return repository.findPage(page, size);
     }
 }
