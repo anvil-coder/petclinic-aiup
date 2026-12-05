@@ -56,6 +56,7 @@ class UC002ViewVeterinariansTest {
     void datenbestandLeeren() {
         transaktion().executeWithoutResult(status -> {
             vetRepository.deleteAll();
+            vetRepository.flush();
             entityManager.createQuery("delete from SpecialtyEntity").executeUpdate();
         });
     }
