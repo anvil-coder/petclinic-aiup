@@ -8,7 +8,7 @@
 **Use Case Name:** View Veterinarians
 **Primary Actor:** Visitor
 **Goal:** Browse the list of veterinarians employed at the clinic along with their specialties.
-**Status:** Done
+**Status:** Implemented
 **Requirements:** [FR-003, NFR-001, NFR-002, NFR-003, C-010, C-011](../requirements.md)
 
 The status line is the assignment of this showcase: this use case is specified as done and is not
